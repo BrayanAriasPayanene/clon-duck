@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="style.css">
+  <title>Clon DuckDuckGo</title>
+  <style>
+    /* Ajuste para el canvas del cielo */
+    canvas#sky {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: -1; /* detrás del contenido */
+    }
+  </style>
+</head>
+<body>
+  <!-- Fondo con estrellas y fugaces -->
+  <canvas id="sky"></canvas>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-header">ClonDuck</div>
+    <nav>
+      <ul id="items-header">
+        <li><a href="#">Privacidad</a></li>
+        <li><a href="#">Preferencias</a></li>
+        <li><a href="#">Ayuda</a></li>
+      </ul>
+    </nav>
+    <!-- Botones -->
+    <div class="header-buttons">
+      <button class="menu-toggle">☰</button>
+      <button class="dark-toggle">🌙</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main>
+    <!-- LOGO -->
+    <section>
+      <img src="./assets/images/DockDockGo.PNG" alt="DuckDuckGo" id="principal-logo"/>
+    </section>
+
+    <!-- BUSCADOR -->
+    <section>
+      <form action="https://duckduckgo.com/" method="get" id="search-form">
+        <div class="search-box">
+          <input placeholder="Buscar en DuckDuckGo..." id="search-input" type="text" name="q" />
+          <button type="submit" id="search-btn">🔍</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <ul>
+      <li><a href="#">Privacidad</a></li>
+      <li><a href="#">Acerca de</a></li>
+      <li><a href="#">Contacto</a></li>
+    </ul>
+    <p>© 2025 - Clon DuckDuckGo</p>
+  </footer>
+
+  <!-- Script para menú responsive y dark mode -->
+  <script>
+    // Menú responsive
+    const toggle = document.querySelector(".menu-toggle");
+    const nav = document.querySelector("nav");
+    toggle.addEventListener("click", () => {
+      nav.classList.toggle("active");
+    });
+
+    // Dark mode con localStorage
+    const darkBtn = document.querySelector(".dark-toggle");
+    const body = document.body;
+
+    if (localStorage.getItem("theme") === "dark") {
+      body.classList.add("dark-mode");
+      darkBtn.textContent = "☀️";
+    }
+
+    darkBtn.addEventListener("click", () => {
+      body.classList.toggle("dark-mode");
+      if (body.classList.contains("dark-mode")) {
+        darkBtn.textContent = "☀️";
+        localStorage.setItem("theme", "dark");
+      } else {
+        darkBtn.textContent = "🌙";
+        localStorage.setItem("theme", "light");
+      }
+    });
+  </script>
+
+  <!-- Script para cielo estrellado -->
+  <script>
+    const canvas = document.getElementById("sky");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    // ⭐ estrellas normales
+    const stars = [];
+    const numStars = 1250;
+
+    for (let i = 0; i < numStars; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        radius: Math.random() * 1.5,
+        alpha: Math.random(),
+        speed: Math.random() * 0.02
+      });
+    }
+
+    // 🌠 estrellas fugaces
+    const shootingStars = [];
+    function createShootingStar() {
+      shootingStars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height / 2,
+        length: Math.random() * 80 + 50,
+        speed: Math.random() * 10 + 6,
+        opacity: 1
+      });
+    }
+    setInterval(createShootingStar, 2500); // más fugaces
+
+    // 🎨 dibujar cielo
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // estrellas normales
+      stars.forEach(star => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255,255,255,${star.alpha})`;
+        ctx.fill();
+
+        // parpadeo
+        star.alpha += star.speed;
+        if (star.alpha <= 0 || star.alpha >= 1) star.speed *= -1;
+      });
+
+      // fugaces
+      for (let i = 0; i < shootingStars.length; i++) {
+        const s = shootingStars[i];
+        ctx.beginPath();
+        const gradient = ctx.createLinearGradient(s.x, s.y, s.x - s.length, s.y - s.length);
+        gradient.addColorStop(0, `rgba(255,255,255,${s.opacity})`);
+        gradient.addColorStop(1, "transparent");
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = 2;
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x - s.length, s.y - s.length);
+        ctx.stroke();
+
+        s.x += s.speed;
+        s.y += s.speed;
+        s.opacity -= 0.02;
+
+        if (s.opacity <= 0) {
+          shootingStars.splice(i, 1);
+          i--;
+        }
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+  </script>
+</body>
+</html>
